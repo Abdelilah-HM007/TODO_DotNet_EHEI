@@ -1,0 +1,61 @@
+﻿@model IEnumerable<Todo.Models.Todos>
+@using Todo.Enum
+
+@{
+    ViewData["Title"] = "Todo List";
+}
+
+<h1>Todo List</h1>
+
+@if (ViewBag.LastLogout != null)
+{
+    <div class="alert alert-info">
+        Last Logout: @ViewBag.LastLogout
+    </div>
+}
+
+<p>
+    <a asp-action="Add" class="btn btn-primary">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Libelle</th>
+            <th>Description</th>
+            <th>Statut</th>
+            <th>Date Limite</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+    var isDone = item.Statut == State.Done;
+    var isOverdue = item.Date < DateTime.Now && !isDone;
+    var style = isDone ? "text-decoration: line-through;" : "";
+    var limitClass = isOverdue ? "text-danger" : "";
+
+    <tr style="@style">
+        <td>
+            @Html.DisplayFor(modelItem => item.Libelle)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Description)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Statut)
+        </td>
+        <td class="@limitClass">
+            @Html.DisplayFor(modelItem => item.Date)
+        </td>
+        <td>
+            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">
+                <i class="fa-solid fa-pen"></i>
+            </a> 
+            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this?');">
+                <i class="fa-solid fa-trash"></i>
+            </a>
+        </td>
+    </tr>
+}
+    </tbody>
+</table>
